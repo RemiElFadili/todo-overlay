@@ -22,10 +22,15 @@ public class ChatDetector {
 		});
 	}
 
+	/** Affiche un message local dans le chat. Un seul endroit a corriger si l'API change. */
+	private static void say(Minecraft mc, String text) {
+		mc.gui.getChat().addClientSystemMessage(Component.literal(text));
+	}
+
 	public static void onMessage(String message) {
 		Minecraft mc = Minecraft.getInstance();
 		if (debug && mc.player != null && message.matches("(?is).*(fetchur|puzzler|commission|experiment|chronomatron|ultrasequencer|superpairs|cookie|potion).*")) {
-			mc.player.displayClientMessage(Component.literal("[Todo debug] " + message), false);
+			say(mc, "[Todo debug] " + message);
 		}
 		for (Map.Entry<String, TodoConfig.TaskConfig> e : TodoConfig.INSTANCE.tasks.entrySet()) {
 			TodoConfig.TaskConfig cfg = e.getValue();
@@ -35,7 +40,7 @@ public class ChatDetector {
 				if (p != null && p.matcher(message).find()) {
 					boolean justDone = TodoState.addProgress(e.getKey(), cfg);
 					if (justDone && mc.player != null) {
-						mc.player.displayClientMessage(Component.literal("[Todo] " + TodoHud.label(e.getKey()) + " : fait."), false);
+						say(mc, "[Todo] " + TodoHud.label(e.getKey()) + " : fait.");
 					}
 					break;
 				}
