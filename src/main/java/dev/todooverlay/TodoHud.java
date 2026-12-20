@@ -80,7 +80,7 @@ public class TodoHud {
 	public static void render(GuiGraphicsExtractor graphics) {
 		TodoConfig cfg = TodoConfig.INSTANCE;
 		Minecraft mc = Minecraft.getInstance();
-		if (!cfg.enabled || mc.player == null || mc.options.hideGui) return;
+		if (!cfg.enabled || mc.player == null) return;
 		if (cfg.onlyOnHypixel && !isHypixel(mc)) return;
 
 		List<Line> lines = buildLines();
