@@ -1,0 +1,113 @@
+package dev.todooverlay;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.reflect.TypeToken;
+import net.fabricmc.loader.api.FabricLoader;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
+import java.time.ZonedDateTime;
+import java.util.HashMap;
+import java.util.Map;
+
+/** Progression des taches quotidiennes, sauvegardee dans config/todooverlay-state.json. */
+public class TodoState {
+	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+	private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("todooverlay-state.json");
+	private static final ZoneId NEW_YORK = ZoneId.of("America/New_York");
+
+	public static class Entry {
+		public long lastAt;
+		public int progress;
+	}
+
+	private static Map<String, Entry> entries = new HashMap<>();
+
+	public static void load() {
+		try {
+			if (Files.exists(FILE)) {
+				Map<String, Entry> m = GSON.fromJson(Files.readString(FILE), new TypeToken<Map<String, Entry>>() {}.getType());
+				if (m != null) entries = m;
+			}
+		} catch (Exception e) {
+			System.err.println("[todooverlay] Etat illisible, remis a zero : " + e);
+			entries = new HashMap<>();
+		}
+	}
+
+	private static void save() {
+		try {
+			Files.writeString(FILE, GSON.toJson(entries));
+		} catch (IOException e) {
+			System.err.println("[todooverlay] Impossible d'ecrire l'etat : " + e);
+		}
+	}
+
+	/** Instant (ms) du prochain reset apres "from", selon la regle de la tache. */
+	public static long nextReset(String rule, long from) {
+		try {
+			if (rule.startsWith("HOURS:")) {
+				return from + (long) (Double.parseDouble(rule.substring(6)) * 3_600_000L);
+			}
+			ZoneId zone = rule.equals("DAILY_UTC") ? ZoneOffset.UTC : NEW_YORK;
+			ZonedDateTime t = Instant.ofEpochMilli(from).atZone(zone);
+			return t.toLocalDate().plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli();
+		} catch (Exception e) {
+			return from + 24 * 3_600_000L;
+		}
+	}
+
+	/** Avance d'une action ; renvoie vrai si la tache vient d'etre terminee. */
+	public static boolean addProgress(String id, TodoConfig.TaskConfig cfg) {
+		long now = System.currentTimeMillis();
+		Entry e = entries.computeIfAbsent(id, k -> new Entry());
+		refresh(e, cfg, now);
+		if (e.progress >= cfg.needed) return false;
+		e.progress++;
+		e.lastAt = now;
+		save();
+		return e.progress >= cfg.needed;
+	}
+
+	public static void markDone(String id, TodoConfig.TaskConfig cfg) {
+		Entry e = entries.computeIfAbsent(id, k -> new Entry());
+		e.progress = cfg.needed;
+		e.lastAt = System.currentTimeMillis();
+		save();
+	}
+
+	public static void reset(String id) {
+		entries.remove(id);
+		save();
+	}
+
+	public static void resetAll() {
+		entries.clear();
+		save();
+	}
+
+	private static void refresh(Entry e, TodoConfig.TaskConfig cfg, long now) {
+		if (e.progress > 0 && now >= nextReset(cfg.reset, e.lastAt)) {
+			e.progress = 0;
+		}
+	}
+
+	public static int progress(String id, TodoConfig.TaskConfig cfg) {
+		Entry e = entries.get(id);
+		if (e == null) return 0;
+		refresh(e, cfg, System.currentTimeMillis());
+		return e.progress;
+	}
+
+	/** Millisecondes avant le reset, ou -1 si rien a reset. */
+	public static long msUntilReset(String id, TodoConfig.TaskConfig cfg) {
+		Entry e = entries.get(id);
+		if (e == null || e.progress <= 0) return -1;
+		return Math.max(0, nextReset(cfg.reset, e.lastAt) - System.currentTimeMillis());
+	}
+}

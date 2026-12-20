@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "todooverlay",
+  "version": "${version}",
+  "name": "Todo Overlay",
+  "description": "Overlay de taches quotidiennes Hypixel SkyBlock, inspire du Todo de NotEnoughUpdates.",
+  "authors": [],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.todooverlay.TodoOverlayClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.3",
+    "minecraft": ">=26.1",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
