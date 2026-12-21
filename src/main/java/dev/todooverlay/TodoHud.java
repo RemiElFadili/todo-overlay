@@ -7,6 +7,7 @@ import net.minecraft.client.multiplayer.ServerData;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /** Dessine la liste des taches a l'ecran. */
 public class TodoHud {
@@ -26,6 +27,9 @@ public class TodoHud {
 			case "fetchur" -> "Fetchur";
 			case "commissions" -> "Commissions";
 			case "experiments" -> "Experiments";
+			case "mithril_powder" -> "Mithril Powder";
+			case "glacite_powder" -> "Glacite Powder";
+			case "gemstone_powder" -> "Gemstone Powder";
 			default -> id;
 		};
 	}
@@ -59,9 +63,10 @@ public class TodoHud {
 			case ACTIVE -> { if (!cfg.hideDone) lines.add(new Line("Godpot: ", BuffState.godPotText.isEmpty() ? "Active" : BuffState.godPotText, GREEN)); }
 			case UNKNOWN -> { if (!cfg.hideDone) lines.add(new Line("Godpot: ", "?", GRAY)); }
 		}
-		// Taches quotidiennes
-		for (String id : new String[] {"puzzler", "fetchur", "commissions", "experiments"}) {
-			TodoConfig.TaskConfig t = cfg.tasks.get(id);
+		// Taches (toutes celles de la config, dans l'ordre)
+		for (Map.Entry<String, TodoConfig.TaskConfig> en : cfg.tasks.entrySet()) {
+			String id = en.getKey();
+			TodoConfig.TaskConfig t = en.getValue();
 			if (t == null || !t.enabled) continue;
 			int p = TodoState.progress(id, t);
 			if (p >= t.needed) {
