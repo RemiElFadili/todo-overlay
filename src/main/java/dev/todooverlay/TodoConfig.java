@@ -16,9 +16,12 @@ import java.util.Map;
 public class TodoConfig {
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 	private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("todooverlay.json");
+	/** Monte ce numero quand les motifs par defaut changent : ils sont alors reecrits une fois. */
+	private static final int CONFIG_VERSION = 2;
 
 	public static TodoConfig INSTANCE = new TodoConfig();
 
+	public int configVersion = 0;
 	public boolean enabled = true;
 	/** Si vrai, l'overlay ne s'affiche que sur un serveur dont l'adresse contient "hypixel". */
 	public boolean onlyOnHypixel = true;
@@ -38,7 +41,7 @@ public class TodoConfig {
 
 	public static class TaskConfig {
 		public boolean enabled = true;
-		/** "DAILY_ET" (minuit a New York), "DAILY_UTC", ou "HOURS:24". */
+		/** "DAILY_ET" (minuit a New York), "DAILY_UTC", ou "HOURS:24" (24 h apres la derniere action). */
 		public String reset = "DAILY_ET";
 		/** Nombre d'actions a faire avant que la tache soit "faite" (ex: 4 pour les commissions). */
 		public int needed = 1;
@@ -54,16 +57,30 @@ public class TodoConfig {
 		}
 	}
 
-	/** Valeurs par defaut : les motifs de chat sont des SUPPOSITIONS, a ajuster avec /todo debug. */
-	private void fillDefaults() {
-		tasks.putIfAbsent("fetchur", new TaskConfig("DAILY_ET", 1,
+	/** Valeurs par defaut. force = true remplace les taches existantes (migration de version). */
+	private void fillDefaults(boolean force) {
+		put("fetchur", force, new TaskConfig("DAILY_ET", 1,
 				"(?i)\\[NPC\\] Fetchur:.*(thanks|thank you|tomorrow)"));
-		tasks.putIfAbsent("puzzler", new TaskConfig("DAILY_ET", 1,
-				"(?i)\\[NPC\\] Puzzler:.*(thanks|nice|good|tomorrow)"));
-		tasks.putIfAbsent("commissions", new TaskConfig("DAILY_ET", 4,
+		// Message vu en jeu : "Puzzler gave you 3,500 Mithril Powder for solving the puzzle!"
+		put("puzzler", force, new TaskConfig("HOURS:24", 1,
+				"(?i)Puzzler gave you .* for solving the puzzle"));
+		put("commissions", force, new TaskConfig("DAILY_ET", 4,
 				"(?i)commission complete"));
-		tasks.putIfAbsent("experiments", new TaskConfig("DAILY_ET", 1,
+		// SUPPOSITION : a ajuster avec /todo debug. 3 charges.
+		put("experiments", force, new TaskConfig("DAILY_ET", 3,
 				"(?i)(chronomatron|ultrasequencer|superpairs).*(complete|finish|claimed)"));
+		// Messages vus en jeu.
+		put("mithril_powder", force, new TaskConfig("DAILY_ET", 1,
+				"(?i)You.ve earned .* Mithril Powder from mining your first Mithril Ore of the day"));
+		put("glacite_powder", force, new TaskConfig("DAILY_ET", 1,
+				"(?i)You.ve earned .* Glacite Powder from mining your first Glacite of the day"));
+		put("gemstone_powder", force, new TaskConfig("DAILY_ET", 1,
+				"(?i)You.ve earned .* Gemstone Powder from mining your first Gemstone of the day"));
+	}
+
+	private void put(String id, boolean force, TaskConfig def) {
+		if (force) tasks.put(id, def);
+		else tasks.putIfAbsent(id, def);
 	}
 
 	public static void load() {
@@ -77,7 +94,9 @@ public class TodoConfig {
 		}
 		INSTANCE = loaded != null ? loaded : new TodoConfig();
 		if (INSTANCE.tasks == null) INSTANCE.tasks = new LinkedHashMap<>();
-		INSTANCE.fillDefaults();
+		boolean migrate = INSTANCE.configVersion < CONFIG_VERSION;
+		INSTANCE.fillDefaults(migrate);
+		INSTANCE.configVersion = CONFIG_VERSION;
 		save();
 	}
 
