@@ -70,7 +70,14 @@ public class TodoState {
 		long now = System.currentTimeMillis();
 		Entry e = entries.computeIfAbsent(id, k -> new Entry());
 		refresh(e, cfg, now);
-		if (e.progress >= cfg.needed) return false;
+		if (e.progress >= cfg.needed) {
+			// Tache a cooldown (ex: Puzzler, HOURS:24) : un vrai message de fin relance le compte a rebours.
+			if (cfg.reset.startsWith("HOURS:")) {
+				e.lastAt = now;
+				save();
+			}
+			return false;
+		}
 		e.progress++;
 		e.lastAt = now;
 		save();
