@@ -109,6 +109,7 @@ public class TodoConfig {
 		// Icones du cookie et du godpot : ids supposes (BOOSTER_COOKIE, GOD_POTION_2), a corriger si damier.
 		if (force) {
 			if (godPotIcon == null || godPotIcon.isBlank()) godPotIcon = "skyblock:god_potion_2";
+			if (cookieIcon == null || cookieIcon.isBlank()) cookieIcon = "skyblock:quest_cookie";
 		}
 	}
 
