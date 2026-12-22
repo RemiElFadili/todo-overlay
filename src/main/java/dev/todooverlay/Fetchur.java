@@ -14,7 +14,8 @@ import java.time.ZonedDateTime;
  * L'ordre exact par date n'est pas confirme : si l'objet affiche est faux, dis-le et on ajuste le decalage.
  */
 public class Fetchur {
-	public record Request(String name, int qty, Item item) {}
+	/** model = item_model du resource pack (ex: "skyblock:mithril_ore"), vide pour l'objet vanilla. */
+	public record Request(String name, int qty, Item item, String model) {}
 
 	private static final ZoneId NEW_YORK = ZoneId.of("America/New_York");
 
@@ -28,18 +29,18 @@ public class Fetchur {
 	}
 
 	private static final Request[] CYCLE = {
-			new Request("Yellow Stained Glass", 20, lookup("yellow_stained_glass")),
-			new Request("Compass", 1, Items.COMPASS),
-			new Request("Mithril", 20, Items.PRISMARINE_CRYSTALS),
-			new Request("Firework Rocket", 1, Items.FIREWORK_ROCKET),
-			new Request("Cheap Coffee", 1, Items.POTION),
-			new Request("Iron Door", 1, Items.IRON_DOOR),
-			new Request("Rabbit's Foot", 3, Items.RABBIT_FOOT),
-			new Request("Superboom TNT", 1, Items.TNT),
-			new Request("Pumpkin", 1, Items.PUMPKIN),
-			new Request("Flint and Steel", 1, Items.FLINT_AND_STEEL),
-			new Request("Emerald", 50, Items.EMERALD),
-			new Request("Red Wool", 50, lookup("red_wool")),
+			new Request("Yellow Stained Glass", 20, lookup("yellow_stained_glass"), ""),
+			new Request("Compass", 1, Items.COMPASS, ""),
+			new Request("Mithril", 20, Items.PRISMARINE_CRYSTALS, "skyblock:mithril_ore"),
+			new Request("Firework Rocket", 1, Items.FIREWORK_ROCKET, ""),
+			new Request("Cheap Coffee", 1, Items.POTION, "skyblock:cheap_coffee"),
+			new Request("Iron Door", 1, Items.IRON_DOOR, ""),
+			new Request("Rabbit's Foot", 3, Items.RABBIT_FOOT, ""),
+			new Request("Superboom TNT", 1, Items.TNT, "skyblock:superboom_tnt"),
+			new Request("Pumpkin", 1, Items.PUMPKIN, ""),
+			new Request("Flint and Steel", 1, Items.FLINT_AND_STEEL, ""),
+			new Request("Emerald", 50, Items.EMERALD, ""),
+			new Request("Red Wool", 50, lookup("red_wool"), ""),
 	};
 
 	public static int index() {
