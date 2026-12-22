@@ -3,21 +3,43 @@ package dev.todooverlay;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.context.CommandContext;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.network.chat.Component;
 
 /** Commandes /todo. */
 public class TodoCommands {
-	private static void say(com.mojang.brigadier.context.CommandContext<FabricClientCommandSource> ctx, String text) {
+	private static void say(CommandContext<FabricClientCommandSource> ctx, String text) {
 		ctx.getSource().sendFeedback(Component.literal("[Todo] " + text));
+	}
+
+	/** Cache (visible = false) ou remet (visible = true) une ligne : cookie, godpot ou une tache. */
+	private static int setVisible(CommandContext<FabricClientCommandSource> ctx, boolean visible) {
+		String id = StringArgumentType.getString(ctx, "tache");
+		TodoConfig cfg = TodoConfig.INSTANCE;
+		if (id.equals("cookie")) {
+			cfg.showCookie = visible;
+		} else if (id.equals("godpot")) {
+			cfg.showGodpot = visible;
+		} else {
+			TodoConfig.TaskConfig t = cfg.tasks.get(id);
+			if (t == null) {
+				say(ctx, "Tache inconnue : " + id + " (taches : cookie, godpot, " + String.join(", ", cfg.tasks.keySet()) + ")");
+				return 0;
+			}
+			t.enabled = visible;
+		}
+		TodoConfig.save();
+		say(ctx, TodoHud.label(id) + (visible ? " affiche." : " retire de la liste. /todo show " + id + " pour la remettre."));
+		return 1;
 	}
 
 	public static void register(CommandDispatcher<FabricClientCommandSource> d) {
 		d.register(ClientCommands.literal("todo")
 				.executes(ctx -> {
-					say(ctx, "Commandes : /todo toggle, /todo done <tache>, /todo reset <tache|all>, /todo pos <x> <y>, /todo hidedone, /todo debug, /todo tab, /todo reload");
-					say(ctx, "Taches : " + String.join(", ", TodoConfig.INSTANCE.tasks.keySet()));
+					say(ctx, "Commandes : /todo toggle, /todo done <tache>, /todo reset <tache|all>, /todo hide <tache>, /todo show <tache>, /todo icons, /todo pos <x> <y>, /todo hidedone, /todo debug, /todo tab, /todo reload");
+					say(ctx, "Taches : cookie, godpot, " + String.join(", ", TodoConfig.INSTANCE.tasks.keySet()));
 					return 1;
 				})
 				.then(ClientCommands.literal("toggle").executes(ctx -> {
@@ -32,6 +54,16 @@ public class TodoCommands {
 					say(ctx, "Cacher les taches faites : " + TodoConfig.INSTANCE.hideDone);
 					return 1;
 				}))
+				.then(ClientCommands.literal("icons").executes(ctx -> {
+					TodoConfig.INSTANCE.showIcons = !TodoConfig.INSTANCE.showIcons;
+					TodoConfig.save();
+					say(ctx, "Icones : " + TodoConfig.INSTANCE.showIcons);
+					return 1;
+				}))
+				.then(ClientCommands.literal("hide")
+						.then(ClientCommands.argument("tache", StringArgumentType.word()).executes(ctx -> setVisible(ctx, false))))
+				.then(ClientCommands.literal("show")
+						.then(ClientCommands.argument("tache", StringArgumentType.word()).executes(ctx -> setVisible(ctx, true))))
 				.then(ClientCommands.literal("done")
 						.then(ClientCommands.argument("tache", StringArgumentType.word()).executes(ctx -> {
 							String id = StringArgumentType.getString(ctx, "tache");
