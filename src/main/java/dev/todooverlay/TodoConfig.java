@@ -17,7 +17,7 @@ public class TodoConfig {
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 	private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("todooverlay.json");
 	/** Monte ce numero quand les motifs par defaut changent : ils sont alors reecrits une fois. */
-	private static final int CONFIG_VERSION = 5;
+	private static final int CONFIG_VERSION = 6;
 
 	public static TodoConfig INSTANCE = new TodoConfig();
 
@@ -33,7 +33,7 @@ public class TodoConfig {
 	/** Affiche ou cache les lignes Cookie Buff et Godpot (/todo hide cookie, /todo show cookie). */
 	public boolean showCookie = true;
 	public boolean showGodpot = true;
-	/** item_model optionnel pour l'icone du cookie / godpot, ex: "skyblock:..." (laisse vide pour l'icone par defaut). */
+	/** item_model pour l'icone du cookie / godpot (vide = icone vanilla). */
 	public String cookieIcon = "";
 	public String godPotIcon = "";
 	public int x = 4;
@@ -55,7 +55,7 @@ public class TodoConfig {
 		public int needed = 1;
 		/** Si vrai, l'affichage montre ce qu'il RESTE (3/3, 2/3, 0/3) au lieu de ce qui est fait. */
 		public boolean showRemaining = false;
-		/** item_model optionnel pour l'icone (ex: "skyblock:heavy_pearl"). Vide = icone vanilla par defaut. */
+		/** item_model pour l'icone (ex: "skyblock:heavy_pearl"). Vide = icone vanilla par defaut. */
 		public String icon = "";
 		/** Regex testees sur chaque message recu ; un match compte comme une action faite. */
 		public List<String> chatPatterns = new ArrayList<>();
@@ -86,23 +86,31 @@ public class TodoConfig {
 		// Message vu en jeu : "Puzzler gave you 3,500 Mithril Powder for solving the puzzle!"
 		put("puzzler", force, new TaskConfig("HOURS:24", 1,
 				"(?i)Puzzler gave you .* for solving the puzzle"));
+		// Icone : Royal Pigeon (id lu en jeu : ROYAL_PIGEON)
 		put("commissions", force, new TaskConfig("DAILY_ET", 4,
-				"(?i)commission complete"));
+				"(?i)commission complete").icon("skyblock:royal_pigeon"));
 		// Charges d'experiences : lues dans le menu "Experimentation Table" (ligne "Charges: x/3").
-		put("experiments", force, new TaskConfig("NEVER", 3).remaining());
-		// Messages vus en jeu.
+		put("experiments", force, new TaskConfig("NEVER", 3).remaining().icon("skyblock:experimentation_table"));
+		// Messages vus en jeu. Icones : MITHRIL_ORE, GLACITE, ROUGH_AMETHYST_GEM (ids lus en jeu).
 		put("mithril_powder", force, new TaskConfig("DAILY_ET", 1,
-				"(?i)You.ve earned .* Mithril Powder from mining your first Mithril Ore of the day"));
+				"(?i)You.ve earned .* Mithril Powder from mining your first Mithril Ore of the day").icon("skyblock:mithril_ore"));
 		put("glacite_powder", force, new TaskConfig("DAILY_ET", 1,
-				"(?i)You.ve earned .* Glacite Powder from mining your first Glacite of the day"));
+				"(?i)You.ve earned .* Glacite Powder from mining your first Glacite of the day").icon("skyblock:glacite"));
 		put("gemstone_powder", force, new TaskConfig("DAILY_ET", 1,
-				"(?i)You.ve earned .* Gemstone Powder from mining your first Gemstone of the day"));
+				"(?i)You.ve earned .* Gemstone Powder from mining your first Gemstone of the day").icon("skyblock:rough_amethyst_gem"));
 		// Infusions gratuites du Rift : lues dans le menu "Fast Travel" (ligne "Free infusions: x/3"),
 		// et diminuees quand le message "INFUSED! Used one of your free Rift charges!" arrive.
+		// Icone : RIFT_WIZARD_TOWER_PORTAL (id lu en jeu).
 		put("rift", force, new TaskConfig("NEVER", 3,
-				"(?i)INFUSED!.*Used one of your free Rift charges").remaining());
+				"(?i)INFUSED!.*Used one of your free Rift charges").remaining().icon("skyblock:rift_wizard_tower_portal"));
 		// Heavy Pearl : cochee par InventoryDetector quand une Heavy Pearl arrive dans l'inventaire.
 		put("heavy_pearl", force, new TaskConfig("DAILY_ET", 1).icon("skyblock:heavy_pearl"));
+
+		// Icones du cookie et du godpot : ids supposes (BOOSTER_COOKIE, GOD_POTION_2), a corriger si damier.
+		if (force) {
+			if (cookieIcon == null || cookieIcon.isBlank()) cookieIcon = "skyblock:booster_cookie";
+			if (godPotIcon == null || godPotIcon.isBlank()) godPotIcon = "skyblock:god_potion_2";
+		}
 	}
 
 	private void put(String id, boolean force, TaskConfig def) {
