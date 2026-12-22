@@ -17,7 +17,7 @@ public class TodoConfig {
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 	private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("todooverlay.json");
 	/** Monte ce numero quand les motifs par defaut changent : ils sont alors reecrits une fois. */
-	private static final int CONFIG_VERSION = 2;
+	private static final int CONFIG_VERSION = 4;
 
 	public static TodoConfig INSTANCE = new TodoConfig();
 
@@ -41,10 +41,12 @@ public class TodoConfig {
 
 	public static class TaskConfig {
 		public boolean enabled = true;
-		/** "DAILY_ET" (minuit a New York), "DAILY_UTC", ou "HOURS:24" (24 h apres la derniere action). */
+		/** "DAILY_ET" (minuit a New York), "DAILY_UTC", "HOURS:24" (24 h apres la derniere action) ou "NEVER" (valeur lue dans un menu). */
 		public String reset = "DAILY_ET";
 		/** Nombre d'actions a faire avant que la tache soit "faite" (ex: 4 pour les commissions). */
 		public int needed = 1;
+		/** Si vrai, l'affichage montre ce qu'il RESTE (3/3, 2/3, 0/3) au lieu de ce qui est fait. */
+		public boolean showRemaining = false;
 		/** Regex testees sur chaque message recu ; un match compte comme une action faite. */
 		public List<String> chatPatterns = new ArrayList<>();
 
@@ -54,6 +56,11 @@ public class TodoConfig {
 			this.reset = reset;
 			this.needed = needed;
 			for (String p : patterns) this.chatPatterns.add(p);
+		}
+
+		public TaskConfig remaining() {
+			this.showRemaining = true;
+			return this;
 		}
 	}
 
@@ -66,9 +73,8 @@ public class TodoConfig {
 				"(?i)Puzzler gave you .* for solving the puzzle"));
 		put("commissions", force, new TaskConfig("DAILY_ET", 4,
 				"(?i)commission complete"));
-		// SUPPOSITION : a ajuster avec /todo debug. 3 charges.
-		put("experiments", force, new TaskConfig("DAILY_ET", 3,
-				"(?i)(chronomatron|ultrasequencer|superpairs).*(complete|finish|claimed)"));
+		// Charges d'experiences : lues dans le menu "Experimentation Table" (ligne "Charges: x/3").
+		put("experiments", force, new TaskConfig("NEVER", 3).remaining());
 		// Messages vus en jeu.
 		put("mithril_powder", force, new TaskConfig("DAILY_ET", 1,
 				"(?i)You.ve earned .* Mithril Powder from mining your first Mithril Ore of the day"));
@@ -76,6 +82,12 @@ public class TodoConfig {
 				"(?i)You.ve earned .* Glacite Powder from mining your first Glacite of the day"));
 		put("gemstone_powder", force, new TaskConfig("DAILY_ET", 1,
 				"(?i)You.ve earned .* Gemstone Powder from mining your first Gemstone of the day"));
+		// Infusions gratuites du Rift : lues dans le menu "Fast Travel" (ligne "Free infusions: x/3"),
+		// et diminuees quand le message "INFUSED! Used one of your free Rift charges!" arrive.
+		put("rift", force, new TaskConfig("NEVER", 3,
+				"(?i)INFUSED!.*Used one of your free Rift charges").remaining());
+		// Heavy Pearl : cochee par InventoryDetector quand une Heavy Pearl arrive dans l'inventaire.
+		put("heavy_pearl", force, new TaskConfig("DAILY_ET", 1));
 	}
 
 	private void put(String id, boolean force, TaskConfig def) {
