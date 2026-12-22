@@ -4,6 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -16,8 +17,10 @@ public class TodoHud {
 	private static final int RED = 0xFFFF5555;
 	private static final int YELLOW = 0xFFFFFF55;
 	private static final int GRAY = 0xFFAAAAAA;
+	private static final int ICON_SIZE = 16;
+	private static final int ICON_GAP = 2;
 
-	private record Line(String label, String value, int color) {}
+	private record Line(String label, String value, int color, ItemStack icon) {}
 
 	public static String label(String id) {
 		return switch (id) {
@@ -54,16 +57,22 @@ public class TodoHud {
 		List<Line> lines = new ArrayList<>();
 
 		// Cookie Buff
-		switch (BuffState.cookie) {
-			case INACTIVE -> lines.add(new Line("Cookie Buff: ", "Inactive!", RED));
-			case ACTIVE -> { if (!cfg.hideDone) lines.add(new Line("Cookie Buff: ", BuffState.cookieText, GREEN)); }
-			case UNKNOWN -> { if (!cfg.hideDone) lines.add(new Line("Cookie Buff: ", "?", GRAY)); }
+		if (cfg.showCookie) {
+			ItemStack icon = Icons.forTask("cookie", cfg.cookieIcon);
+			switch (BuffState.cookie) {
+				case INACTIVE -> lines.add(new Line("Cookie Buff: ", "Inactive!", RED, icon));
+				case ACTIVE -> { if (!cfg.hideDone) lines.add(new Line("Cookie Buff: ", BuffState.cookieText, GREEN, icon)); }
+				case UNKNOWN -> { if (!cfg.hideDone) lines.add(new Line("Cookie Buff: ", "?", GRAY, icon)); }
+			}
 		}
 		// God Potion
-		switch (BuffState.godPot) {
-			case INACTIVE -> lines.add(new Line("Godpot: ", "Inactive!", RED));
-			case ACTIVE -> { if (!cfg.hideDone) lines.add(new Line("Godpot: ", BuffState.godPotText.isEmpty() ? "Active" : BuffState.godPotText, GREEN)); }
-			case UNKNOWN -> { if (!cfg.hideDone) lines.add(new Line("Godpot: ", "?", GRAY)); }
+		if (cfg.showGodpot) {
+			ItemStack icon = Icons.forTask("godpot", cfg.godPotIcon);
+			switch (BuffState.godPot) {
+				case INACTIVE -> lines.add(new Line("Godpot: ", "Inactive!", RED, icon));
+				case ACTIVE -> { if (!cfg.hideDone) lines.add(new Line("Godpot: ", BuffState.godPotText.isEmpty() ? "Active" : BuffState.godPotText, GREEN, icon)); }
+				case UNKNOWN -> { if (!cfg.hideDone) lines.add(new Line("Godpot: ", "?", GRAY, icon)); }
+			}
 		}
 		// Taches (toutes celles de la config, dans l'ordre)
 		for (Map.Entry<String, TodoConfig.TaskConfig> en : cfg.tasks.entrySet()) {
@@ -71,6 +80,15 @@ public class TodoHud {
 			TodoConfig.TaskConfig t = en.getValue();
 			if (t == null || !t.enabled) continue;
 			int p = TodoState.progress(id, t);
+
+			// Fetchur : icone et nom de l'objet du jour
+			ItemStack icon = Icons.forTask(id, t.icon);
+			String extra = "";
+			if (id.equals("fetchur")) {
+				Fetchur.Request r = Fetchur.today();
+				icon = Icons.forItem("fetchur" + Fetchur.index(), r.item());
+				extra = " " + r.name() + " x" + r.qty();
+			}
 
 			if (t.showRemaining) {
 				// Affiche ce qu'il reste : 3/3, 2/3, ... 0/3, avec le temps avant la prochaine recharge si connu
@@ -85,9 +103,9 @@ public class TodoHud {
 				}
 				if (left == 0) {
 					if (cfg.hideDone) continue;
-					lines.add(new Line(label(id) + ": ", value, GRAY));
+					lines.add(new Line(label(id) + ": ", value, GRAY, icon));
 				} else {
-					lines.add(new Line(label(id) + ": ", value, left == t.needed ? GREEN : YELLOW));
+					lines.add(new Line(label(id) + ": ", value, left == t.needed ? GREEN : YELLOW, icon));
 				}
 				continue;
 			}
@@ -95,11 +113,11 @@ public class TodoHud {
 			if (p >= t.needed) {
 				if (cfg.hideDone) continue;
 				long ms = TodoState.msUntilReset(id, t);
-				lines.add(new Line(label(id) + ": ", "Done" + (ms >= 0 ? " (" + fmt(ms) + ")" : ""), GRAY));
+				lines.add(new Line(label(id) + ": ", "Done" + (ms >= 0 ? " (" + fmt(ms) + ")" : ""), GRAY, icon));
 			} else if (p > 0) {
-				lines.add(new Line(label(id) + ": ", p + "/" + t.needed, YELLOW));
+				lines.add(new Line(label(id) + ": ", p + "/" + t.needed + extra, YELLOW, icon));
 			} else {
-				lines.add(new Line(label(id) + ": ", "Ready!", GREEN));
+				lines.add(new Line(label(id) + ": ", "Ready!" + extra, GREEN, icon));
 			}
 		}
 		return lines;
@@ -115,9 +133,13 @@ public class TodoHud {
 		if (lines.isEmpty()) return;
 
 		Font font = mc.font;
-		int lineH = font.lineHeight + 1;
+		boolean icons = cfg.showIcons;
+		int lineH = icons ? ICON_SIZE + 1 : font.lineHeight + 1;
+		int textOffsetX = icons ? ICON_SIZE + ICON_GAP : 0;
+		int textOffsetY = (lineH - font.lineHeight) / 2;
+
 		int width = 0;
-		for (Line l : lines) width = Math.max(width, font.width(l.label() + l.value()));
+		for (Line l : lines) width = Math.max(width, textOffsetX + font.width(l.label() + l.value()));
 
 		int x = cfg.x, y = cfg.y;
 		if (cfg.showBackground) {
@@ -125,8 +147,9 @@ public class TodoHud {
 		}
 		int cy = y;
 		for (Line l : lines) {
-			graphics.text(font, l.label(), x, cy, LABEL, true);
-			graphics.text(font, l.value(), x + font.width(l.label()), cy, l.color(), true);
+			if (icons && l.icon() != null) graphics.item(l.icon(), x, cy);
+			graphics.text(font, l.label(), x + textOffsetX, cy + textOffsetY, LABEL, true);
+			graphics.text(font, l.value(), x + textOffsetX + font.width(l.label()), cy + textOffsetY, l.color(), true);
 			cy += lineH;
 		}
 	}
