@@ -1,145 +1,60 @@
 package dev.todooverlay;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
+import java.util.HashMap;
 import java.util.Map;
 
-/** Reglages de l'overlay, sauvegardes dans config/todooverlay.json (modifiable a la main, jeu ferme ou /todo reload). */
-public class TodoConfig {
-	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-	private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("todooverlay.json");
-	/** Monte ce numero quand les motifs par defaut changent : ils sont alors reecrits une fois. */
-	private static final int CONFIG_VERSION = 8;
+/**
+ * Icones des lignes. Par defaut : un objet vanilla proche. Si un item_model est donne (ex: "skyblock:heavy_pearl"),
+ * il est applique sur l'objet, ce qui fait apparaitre la texture de ton resource pack (FurfSky).
+ * Si une icone s'affiche en damier violet et noir, c'est que le pack n'a pas ce modele : vide le champ "icon" dans la config.
+ */
+public class Icons {
+	private static final Map<String, ItemStack> CACHE = new HashMap<>();
 
-	public static TodoConfig INSTANCE = new TodoConfig();
-
-	public int configVersion = 0;
-	public boolean enabled = true;
-	/** Si vrai, l'overlay ne s'affiche que sur un serveur dont l'adresse contient "hypixel". */
-	public boolean onlyOnHypixel = true;
-	public boolean showBackground = true;
-	/** Cache les taches deja faites. */
-	public boolean hideDone = false;
-	/** Affiche une icone devant chaque ligne. */
-	public boolean showIcons = true;
-	/** Affiche ou cache les lignes Cookie Buff et Godpot (/todo hide cookie, /todo show cookie). */
-	public boolean showCookie = true;
-	public boolean showGodpot = true;
-	/** item_model pour l'icone du cookie / godpot (vide = icone vanilla). */
-	public String cookieIcon = "";
-	public String godPotIcon = "";
-	public int x = 4;
-	public int y = 4;
-
-	/** Motifs (regex) lus dans la tablist. Le groupe 1 doit capturer le texte apres le nom. */
-	public String cookieTabPattern = "(?i)Cookie Buff:?\\s*(.*)";
-	public String godPotTabPattern = "(?i)(?:God Potion:?|You have a God Potion active!?)\\s*(.*)";
-	/** Si cette ligne est dans la tablist mais pas le God Potion, on considere qu'il est inactif. */
-	public String activeEffectsHeaderPattern = "(?i)Active Effects.*";
-
-	public Map<String, TaskConfig> tasks = new LinkedHashMap<>();
-
-	public static class TaskConfig {
-		public boolean enabled = true;
-		/** "DAILY_ET" (minuit a New York), "DAILY_UTC", "HOURS:24" (24 h apres la derniere action) ou "NEVER" (valeur lue dans un menu). */
-		public String reset = "DAILY_ET";
-		/** Nombre d'actions a faire avant que la tache soit "faite" (ex: 4 pour les commissions). */
-		public int needed = 1;
-		/** Si vrai, l'affichage montre ce qu'il RESTE (3/3, 2/3, 0/3) au lieu de ce qui est fait. */
-		public boolean showRemaining = false;
-		/** item_model pour l'icone (ex: "skyblock:heavy_pearl"). Vide = icone vanilla par defaut. */
-		public String icon = "";
-		/** Regex testees sur chaque message recu ; un match compte comme une action faite. */
-		public List<String> chatPatterns = new ArrayList<>();
-
-		public TaskConfig() {}
-
-		public TaskConfig(String reset, int needed, String... patterns) {
-			this.reset = reset;
-			this.needed = needed;
-			for (String p : patterns) this.chatPatterns.add(p);
-		}
-
-		public TaskConfig remaining() {
-			this.showRemaining = true;
-			return this;
-		}
-
-		public TaskConfig icon(String model) {
-			this.icon = model;
-			return this;
-		}
+	private static Item base(String id) {
+		return switch (id) {
+			case "cookie" -> Items.COOKIE;
+			case "godpot" -> Items.POTION;
+			case "puzzler" -> Items.BOOK;
+			case "commissions" -> Items.PLAYER_HEAD;
+			case "experiments" -> Items.EXPERIENCE_BOTTLE;
+			case "mithril_powder" -> Items.PRISMARINE_CRYSTALS;
+			case "glacite_powder" -> Items.PACKED_ICE;
+			case "gemstone_powder" -> Items.PAPER;
+			case "rift" -> Items.PAPER;
+			case "heavy_pearl" -> Items.ENDER_PEARL;
+			default -> Items.PAPER;
+		};
 	}
 
-	/** Valeurs par defaut. force = true remplace les taches existantes (migration de version). */
-	private void fillDefaults(boolean force) {
-		put("fetchur", force, new TaskConfig("DAILY_ET", 1,
-				"(?i)\\[NPC\\] Fetchur:.*(thanks|thank you|tomorrow)"));
-		// Message vu en jeu : "Puzzler gave you 3,500 Mithril Powder for solving the puzzle!"
-		put("puzzler", force, new TaskConfig("HOURS:24", 1,
-				"(?i)Puzzler gave you .* for solving the puzzle"));
-		// Icone : Royal Pigeon (id lu en jeu : ROYAL_PIGEON)
-		put("commissions", force, new TaskConfig("DAILY_ET", 4,
-				"(?i)commission complete").icon("skyblock:royal_pigeon"));
-		// Charges d'experiences : lues dans le menu "Experimentation Table" (ligne "Charges: x/3").
-		put("experiments", force, new TaskConfig("NEVER", 3).remaining().icon("skyblock:colossal_exp_bottle"));
-		// Messages vus en jeu. Icones : MITHRIL_ORE, GLACITE, ROUGH_AMETHYST_GEM (ids lus en jeu).
-		put("mithril_powder", force, new TaskConfig("DAILY_ET", 1,
-				"(?i)You.ve earned .* Mithril Powder from mining your first Mithril Ore of the day").icon("skyblock:mithril_ore"));
-		put("glacite_powder", force, new TaskConfig("DAILY_ET", 1,
-				"(?i)You.ve earned .* Glacite Powder from mining your first Glacite of the day").icon("skyblock:glacite"));
-		put("gemstone_powder", force, new TaskConfig("DAILY_ET", 1,
-				"(?i)You.ve earned .* Gemstone Powder from mining your first Gemstone of the day").icon("skyblock:rough_amethyst_gem"));
-		// Infusions gratuites du Rift : lues dans le menu "Fast Travel" (ligne "Free infusions: x/3"),
-		// et diminuees quand le message "INFUSED! Used one of your free Rift charges!" arrive.
-		// Icone : Rift Necklace (id lu en jeu : RIFT_NECKLACE_INSIDE).
-		put("rift", force, new TaskConfig("NEVER", 3,
-				"(?i)INFUSED!.*Used one of your free Rift charges").remaining().icon("skyblock:rift_necklace_inside"));
-		// Heavy Pearl : cochee par InventoryDetector quand une Heavy Pearl arrive dans l'inventaire.
-		put("heavy_pearl", force, new TaskConfig("DAILY_ET", 1).icon("skyblock:heavy_pearl"));
-
-		// Icones du cookie et du godpot : ids supposes (BOOSTER_COOKIE, GOD_POTION_2), a corriger si damier.
-		if (force) {
-			if (cookieIcon == null || cookieIcon.isBlank()) cookieIcon = "skyblock:booster_cookie";
-			if (godPotIcon == null || godPotIcon.isBlank()) godPotIcon = "skyblock:god_potion_2";
-		}
+	private static void applyModel(ItemStack stack, String model) {
+		if (model == null || model.isBlank()) return;
+		Identifier id = Identifier.tryParse(model);
+		if (id != null) stack.set(DataComponents.ITEM_MODEL, id);
 	}
 
-	private void put(String id, boolean force, TaskConfig def) {
-		if (force) tasks.put(id, def);
-		else tasks.putIfAbsent(id, def);
+	/** Icone d'une tache ou d'un buff. customModel peut etre vide. */
+	public static ItemStack forTask(String id, String customModel) {
+		String key = id + "|" + (customModel == null ? "" : customModel);
+		return CACHE.computeIfAbsent(key, k -> {
+			ItemStack stack = new ItemStack(base(id));
+			applyModel(stack, customModel);
+			return stack;
+		});
 	}
 
-	public static void load() {
-		TodoConfig loaded = null;
-		try {
-			if (Files.exists(FILE)) {
-				loaded = GSON.fromJson(Files.readString(FILE), TodoConfig.class);
-			}
-		} catch (Exception e) {
-			System.err.println("[todooverlay] Config illisible, valeurs par defaut utilisees : " + e);
-		}
-		INSTANCE = loaded != null ? loaded : new TodoConfig();
-		if (INSTANCE.tasks == null) INSTANCE.tasks = new LinkedHashMap<>();
-		boolean migrate = INSTANCE.configVersion < CONFIG_VERSION;
-		INSTANCE.fillDefaults(migrate);
-		INSTANCE.configVersion = CONFIG_VERSION;
-		save();
-	}
-
-	public static void save() {
-		try {
-			Files.writeString(FILE, GSON.toJson(INSTANCE));
-		} catch (IOException e) {
-			System.err.println("[todooverlay] Impossible d'ecrire la config : " + e);
-		}
+	/** Icone de l'objet de Fetchur du jour. */
+	public static ItemStack forFetchur(int index, Item item, String model) {
+		return CACHE.computeIfAbsent("fetchur|" + index, k -> {
+			ItemStack stack = new ItemStack(item);
+			applyModel(stack, model);
+			return stack;
+		});
 	}
 }
