@@ -23,11 +23,11 @@ public class Icons {
 			case "godpot" -> Items.POTION;
 			case "puzzler" -> Items.BOOK;
 			case "commissions" -> Items.PLAYER_HEAD;
-			case "experiments" -> Items.PLAYER_HEAD;
+			case "experiments" -> Items.EXPERIENCE_BOTTLE;
 			case "mithril_powder" -> Items.PRISMARINE_CRYSTALS;
 			case "glacite_powder" -> Items.PACKED_ICE;
 			case "gemstone_powder" -> Items.PAPER;
-			case "rift" -> Items.PLAYER_HEAD;
+			case "rift" -> Items.PAPER;
 			case "heavy_pearl" -> Items.ENDER_PEARL;
 			default -> Items.PAPER;
 		};
