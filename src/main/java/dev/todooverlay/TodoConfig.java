@@ -17,7 +17,7 @@ public class TodoConfig {
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 	private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("todooverlay.json");
 	/** Monte ce numero quand les motifs par defaut changent : ils sont alors reecrits une fois. */
-	private static final int CONFIG_VERSION = 6;
+	private static final int CONFIG_VERSION = 8;
 
 	public static TodoConfig INSTANCE = new TodoConfig();
 
@@ -90,7 +90,7 @@ public class TodoConfig {
 		put("commissions", force, new TaskConfig("DAILY_ET", 4,
 				"(?i)commission complete").icon("skyblock:royal_pigeon"));
 		// Charges d'experiences : lues dans le menu "Experimentation Table" (ligne "Charges: x/3").
-		put("experiments", force, new TaskConfig("NEVER", 3).remaining().icon("skyblock:experimentation_table"));
+		put("experiments", force, new TaskConfig("NEVER", 3).remaining().icon("skyblock:colossal_exp_bottle"));
 		// Messages vus en jeu. Icones : MITHRIL_ORE, GLACITE, ROUGH_AMETHYST_GEM (ids lus en jeu).
 		put("mithril_powder", force, new TaskConfig("DAILY_ET", 1,
 				"(?i)You.ve earned .* Mithril Powder from mining your first Mithril Ore of the day").icon("skyblock:mithril_ore"));
@@ -100,9 +100,9 @@ public class TodoConfig {
 				"(?i)You.ve earned .* Gemstone Powder from mining your first Gemstone of the day").icon("skyblock:rough_amethyst_gem"));
 		// Infusions gratuites du Rift : lues dans le menu "Fast Travel" (ligne "Free infusions: x/3"),
 		// et diminuees quand le message "INFUSED! Used one of your free Rift charges!" arrive.
-		// Icone : RIFT_WIZARD_TOWER_PORTAL (id lu en jeu).
+		// Icone : Rift Necklace (id lu en jeu : RIFT_NECKLACE_INSIDE).
 		put("rift", force, new TaskConfig("NEVER", 3,
-				"(?i)INFUSED!.*Used one of your free Rift charges").remaining().icon("skyblock:rift_wizard_tower_portal"));
+				"(?i)INFUSED!.*Used one of your free Rift charges").remaining().icon("skyblock:rift_necklace_inside"));
 		// Heavy Pearl : cochee par InventoryDetector quand une Heavy Pearl arrive dans l'inventaire.
 		put("heavy_pearl", force, new TaskConfig("DAILY_ET", 1).icon("skyblock:heavy_pearl"));
 
