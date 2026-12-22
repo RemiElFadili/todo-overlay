@@ -7,12 +7,8 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.network.chat.Component;
 
-import java.util.List;
-
 /** Commandes /todo. */
 public class TodoCommands {
-	private static final List<String> IDS = List.of("puzzler", "fetchur", "commissions", "experiments");
-
 	private static void say(com.mojang.brigadier.context.CommandContext<FabricClientCommandSource> ctx, String text) {
 		ctx.getSource().sendFeedback(Component.literal("[Todo] " + text));
 	}
@@ -21,7 +17,7 @@ public class TodoCommands {
 		d.register(ClientCommands.literal("todo")
 				.executes(ctx -> {
 					say(ctx, "Commandes : /todo toggle, /todo done <tache>, /todo reset <tache|all>, /todo pos <x> <y>, /todo hidedone, /todo debug, /todo tab, /todo reload");
-					say(ctx, "Taches : " + String.join(", ", IDS));
+					say(ctx, "Taches : " + String.join(", ", TodoConfig.INSTANCE.tasks.keySet()));
 					return 1;
 				})
 				.then(ClientCommands.literal("toggle").executes(ctx -> {
