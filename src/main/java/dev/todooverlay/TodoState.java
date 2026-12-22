@@ -24,6 +24,8 @@ public class TodoState {
 	public static class Entry {
 		public long lastAt;
 		public int progress;
+		/** Instant (ms) de la prochaine recharge lue dans un menu, ou 0 si inconnu. */
+		public long nextAt;
 	}
 
 	private static Map<String, Entry> entries = new HashMap<>();
@@ -48,9 +50,10 @@ public class TodoState {
 		}
 	}
 
-	/** Instant (ms) du prochain reset apres "from", selon la regle de la tache. */
+	/** Instant (ms) du prochain reset apres "from", selon la regle de la tache. "NEVER" = jamais (valeur lue dans un menu). */
 	public static long nextReset(String rule, long from) {
 		try {
+			if (rule.equals("NEVER")) return Long.MAX_VALUE;
 			if (rule.startsWith("HOURS:")) {
 				return from + (long) (Double.parseDouble(rule.substring(6)) * 3_600_000L);
 			}
@@ -72,6 +75,21 @@ public class TodoState {
 		e.lastAt = now;
 		save();
 		return e.progress >= cfg.needed;
+	}
+
+	/** Fixe la progression a une valeur lue dans un menu (ex: charges utilisees). */
+	public static void setProgress(String id, int progress, long nextAt) {
+		Entry e = entries.computeIfAbsent(id, k -> new Entry());
+		boolean changed = e.progress != progress || Math.abs(e.nextAt - nextAt) > 120_000L;
+		e.progress = progress;
+		e.nextAt = nextAt;
+		e.lastAt = System.currentTimeMillis();
+		if (changed) save();
+	}
+
+	public static long nextAt(String id) {
+		Entry e = entries.get(id);
+		return e == null ? 0 : e.nextAt;
 	}
 
 	public static void markDone(String id, TodoConfig.TaskConfig cfg) {
@@ -107,7 +125,7 @@ public class TodoState {
 	/** Millisecondes avant le reset, ou -1 si rien a reset. */
 	public static long msUntilReset(String id, TodoConfig.TaskConfig cfg) {
 		Entry e = entries.get(id);
-		if (e == null || e.progress <= 0) return -1;
+		if (e == null || e.progress <= 0 || cfg.reset.equals("NEVER")) return -1;
 		return Math.max(0, nextReset(cfg.reset, e.lastAt) - System.currentTimeMillis());
 	}
 }
