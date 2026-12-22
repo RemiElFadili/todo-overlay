@@ -17,7 +17,7 @@ public class TodoConfig {
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 	private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("todooverlay.json");
 	/** Monte ce numero quand les motifs par defaut changent : ils sont alors reecrits une fois. */
-	private static final int CONFIG_VERSION = 4;
+	private static final int CONFIG_VERSION = 5;
 
 	public static TodoConfig INSTANCE = new TodoConfig();
 
@@ -28,6 +28,14 @@ public class TodoConfig {
 	public boolean showBackground = true;
 	/** Cache les taches deja faites. */
 	public boolean hideDone = false;
+	/** Affiche une icone devant chaque ligne. */
+	public boolean showIcons = true;
+	/** Affiche ou cache les lignes Cookie Buff et Godpot (/todo hide cookie, /todo show cookie). */
+	public boolean showCookie = true;
+	public boolean showGodpot = true;
+	/** item_model optionnel pour l'icone du cookie / godpot, ex: "skyblock:..." (laisse vide pour l'icone par defaut). */
+	public String cookieIcon = "";
+	public String godPotIcon = "";
 	public int x = 4;
 	public int y = 4;
 
@@ -47,6 +55,8 @@ public class TodoConfig {
 		public int needed = 1;
 		/** Si vrai, l'affichage montre ce qu'il RESTE (3/3, 2/3, 0/3) au lieu de ce qui est fait. */
 		public boolean showRemaining = false;
+		/** item_model optionnel pour l'icone (ex: "skyblock:heavy_pearl"). Vide = icone vanilla par defaut. */
+		public String icon = "";
 		/** Regex testees sur chaque message recu ; un match compte comme une action faite. */
 		public List<String> chatPatterns = new ArrayList<>();
 
@@ -60,6 +70,11 @@ public class TodoConfig {
 
 		public TaskConfig remaining() {
 			this.showRemaining = true;
+			return this;
+		}
+
+		public TaskConfig icon(String model) {
+			this.icon = model;
 			return this;
 		}
 	}
@@ -87,7 +102,7 @@ public class TodoConfig {
 		put("rift", force, new TaskConfig("NEVER", 3,
 				"(?i)INFUSED!.*Used one of your free Rift charges").remaining());
 		// Heavy Pearl : cochee par InventoryDetector quand une Heavy Pearl arrive dans l'inventaire.
-		put("heavy_pearl", force, new TaskConfig("DAILY_ET", 1));
+		put("heavy_pearl", force, new TaskConfig("DAILY_ET", 1).icon("skyblock:heavy_pearl"));
 	}
 
 	private void put(String id, boolean force, TaskConfig def) {
