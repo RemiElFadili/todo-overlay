@@ -1,5 +1,7 @@
 package dev.todooverlay;
 
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 
@@ -19,8 +21,14 @@ public class Fetchur {
 	/** Decalage a ajuster si le cycle est decale par rapport au jeu (0 = jour 1 du mois -> Yellow Stained Glass). */
 	public static final int OFFSET = 0;
 
+	/** Recupere un objet par son id (ex: "red_wool"), pour les blocs colores dont la constante Items.X n'existe pas en 26.2. */
+	private static Item lookup(String id) {
+		Identifier key = Identifier.tryParse("minecraft:" + id);
+		return key == null ? Items.PAPER : BuiltInRegistries.ITEM.getValue(key);
+	}
+
 	private static final Request[] CYCLE = {
-			new Request("Yellow Stained Glass", 20, Items.YELLOW_STAINED_GLASS),
+			new Request("Yellow Stained Glass", 20, lookup("yellow_stained_glass")),
 			new Request("Compass", 1, Items.COMPASS),
 			new Request("Mithril", 20, Items.PRISMARINE_CRYSTALS),
 			new Request("Firework Rocket", 1, Items.FIREWORK_ROCKET),
@@ -31,7 +39,7 @@ public class Fetchur {
 			new Request("Pumpkin", 1, Items.PUMPKIN),
 			new Request("Flint and Steel", 1, Items.FLINT_AND_STEEL),
 			new Request("Emerald", 50, Items.EMERALD),
-			new Request("Red Wool", 50, Items.RED_WOOL),
+			new Request("Red Wool", 50, lookup("red_wool")),
 	};
 
 	public static int index() {
