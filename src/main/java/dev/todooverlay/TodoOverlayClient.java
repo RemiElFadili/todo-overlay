@@ -21,6 +21,8 @@ public class TodoOverlayClient implements ClientModInitializer {
 		});
 
 		ClientTickEvents.END_CLIENT_TICK.register(TabDetector::tick);
+		ClientTickEvents.END_CLIENT_TICK.register(MenuReader::tick);
+		ClientTickEvents.END_CLIENT_TICK.register(InventoryDetector::tick);
 
 		HudElementRegistry.attachElementAfter(
 				VanillaHudElements.CHAT,
