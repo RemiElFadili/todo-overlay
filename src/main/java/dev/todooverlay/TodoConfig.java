@@ -102,7 +102,7 @@ public class TodoConfig {
 		// et diminuees quand le message "INFUSED! Used one of your free Rift charges!" arrive.
 		// Icone : Rift Necklace (id lu en jeu : RIFT_NECKLACE_INSIDE).
 		put("rift", force, new TaskConfig("NEVER", 3,
-				"(?i)INFUSED!.*Used one of your free Rift charges").remaining().icon("skyblock:rift_necklace_inside"));
+				"(?i)INFUSED!.*Used one of your free Rift charges").remaining().icon("skyblock:fake_shuriken"));
 		// Heavy Pearl : cochee par InventoryDetector quand une Heavy Pearl arrive dans l'inventaire.
 		put("heavy_pearl", force, new TaskConfig("DAILY_ET", 1).icon("skyblock:heavy_pearl"));
 
