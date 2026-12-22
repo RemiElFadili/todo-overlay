@@ -10,8 +10,9 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Icones des lignes. Par defaut : un objet vanilla proche. Si la config donne un "icon" (ex: "skyblock:heavy_pearl"),
- * il est applique comme item_model, ce qui fait apparaitre la texture de ton resource pack (FurfSky).
+ * Icones des lignes. Par defaut : un objet vanilla proche. Si un item_model est donne (ex: "skyblock:heavy_pearl"),
+ * il est applique sur l'objet, ce qui fait apparaitre la texture de ton resource pack (FurfSky).
+ * Si une icone s'affiche en damier violet et noir, c'est que le pack n'a pas ce modele : vide le champ "icon" dans la config.
  */
 public class Icons {
 	private static final Map<String, ItemStack> CACHE = new HashMap<>();
@@ -21,15 +22,21 @@ public class Icons {
 			case "cookie" -> Items.COOKIE;
 			case "godpot" -> Items.POTION;
 			case "puzzler" -> Items.BOOK;
-			case "commissions" -> Items.DIAMOND_PICKAXE;
-			case "experiments" -> Items.ENCHANTING_TABLE;
+			case "commissions" -> Items.PLAYER_HEAD;
+			case "experiments" -> Items.PLAYER_HEAD;
 			case "mithril_powder" -> Items.PRISMARINE_CRYSTALS;
-			case "glacite_powder" -> Items.BLUE_ICE;
-			case "gemstone_powder" -> Items.AMETHYST_SHARD;
-			case "rift" -> Items.ENDER_EYE;
+			case "glacite_powder" -> Items.PACKED_ICE;
+			case "gemstone_powder" -> Items.PAPER;
+			case "rift" -> Items.PLAYER_HEAD;
 			case "heavy_pearl" -> Items.ENDER_PEARL;
 			default -> Items.PAPER;
 		};
+	}
+
+	private static void applyModel(ItemStack stack, String model) {
+		if (model == null || model.isBlank()) return;
+		Identifier id = Identifier.tryParse(model);
+		if (id != null) stack.set(DataComponents.ITEM_MODEL, id);
 	}
 
 	/** Icone d'une tache ou d'un buff. customModel peut etre vide. */
@@ -37,16 +44,17 @@ public class Icons {
 		String key = id + "|" + (customModel == null ? "" : customModel);
 		return CACHE.computeIfAbsent(key, k -> {
 			ItemStack stack = new ItemStack(base(id));
-			if (customModel != null && !customModel.isBlank()) {
-				Identifier model = Identifier.tryParse(customModel);
-				if (model != null) stack.set(DataComponents.ITEM_MODEL, model);
-			}
+			applyModel(stack, customModel);
 			return stack;
 		});
 	}
 
-	/** Icone d'un objet vanilla precis (ex: l'objet de Fetchur). */
-	public static ItemStack forItem(String key, Item item) {
-		return CACHE.computeIfAbsent("item|" + key, k -> new ItemStack(item));
+	/** Icone de l'objet de Fetchur du jour. */
+	public static ItemStack forFetchur(int index, Item item, String model) {
+		return CACHE.computeIfAbsent("fetchur|" + index, k -> {
+			ItemStack stack = new ItemStack(item);
+			applyModel(stack, model);
+			return stack;
+		});
 	}
 }
