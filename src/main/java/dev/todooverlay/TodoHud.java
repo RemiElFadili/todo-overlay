@@ -30,6 +30,8 @@ public class TodoHud {
 			case "mithril_powder" -> "Mithril Powder";
 			case "glacite_powder" -> "Glacite Powder";
 			case "gemstone_powder" -> "Gemstone Powder";
+			case "rift" -> "Rift TP";
+			case "heavy_pearl" -> "Heavy Pearl";
 			default -> id;
 		};
 	}
@@ -69,6 +71,27 @@ public class TodoHud {
 			TodoConfig.TaskConfig t = en.getValue();
 			if (t == null || !t.enabled) continue;
 			int p = TodoState.progress(id, t);
+
+			if (t.showRemaining) {
+				// Affiche ce qu'il reste : 3/3, 2/3, ... 0/3, avec le temps avant la prochaine recharge si connu
+				int left = Math.max(0, t.needed - p);
+				String value = left + "/" + t.needed;
+				if (left < t.needed) {
+					long now = System.currentTimeMillis();
+					long na = TodoState.nextAt(id);
+					long ms = TodoState.msUntilReset(id, t);
+					if (na > now) value += " (" + fmt(na - now) + ")";
+					else if (ms >= 0) value += " (" + fmt(ms) + ")";
+				}
+				if (left == 0) {
+					if (cfg.hideDone) continue;
+					lines.add(new Line(label(id) + ": ", value, GRAY));
+				} else {
+					lines.add(new Line(label(id) + ": ", value, left == t.needed ? GREEN : YELLOW));
+				}
+				continue;
+			}
+
 			if (p >= t.needed) {
 				if (cfg.hideDone) continue;
 				long ms = TodoState.msUntilReset(id, t);
