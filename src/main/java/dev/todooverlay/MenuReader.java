@@ -27,17 +27,24 @@ public class MenuReader {
 	private static final Pattern INFUSIONS = Pattern.compile("Free infusions:\\s*(\\d+)\\s*/\\s*(\\d+)");
 
 	private static int ticks = 0;
+	private static String lastTitle = "";
 
 	public static void tick(Minecraft mc) {
 		if (++ticks < 10) return;
 		ticks = 0;
 
 		Screen screen = mc.gui.screen();
-		if (!(screen instanceof AbstractContainerScreen<?> container)) return;
+		if (!(screen instanceof AbstractContainerScreen<?> container)) {
+			lastTitle = "";
+			return;
+		}
 		String title = screen.getTitle().getString();
+		// Avec /todo debug, le titre de chaque menu ouvert est affiche, pour savoir ce que le mod voit.
+		if (ChatDetector.debug && !title.equals(lastTitle)) {
+			lastTitle = title;
+			ChatDetector.say(mc, "[Todo] menu : " + title);
+		}
 		boolean experiments = title.contains("Experimentation");
-		boolean fastTravel = title.contains("Fast Travel");
-		if (!experiments && !fastTravel) return;
 
 		for (Slot slot : container.getMenu().slots) {
 			ItemStack stack = slot.getItem();
@@ -49,7 +56,8 @@ public class MenuReader {
 			for (Component c : lore.lines()) lines.add(c.getString());
 
 			if (experiments && readExperiments(lines)) return;
-			if (fastTravel && readRift(lines)) return;
+			// "Free infusions: x/3" apparait dans Fast Travel et dans Dimensional Infusion : on lit n'importe quel menu.
+			if (readRift(lines)) return;
 		}
 	}
 
