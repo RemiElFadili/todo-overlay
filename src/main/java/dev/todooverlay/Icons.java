@@ -1,6 +1,7 @@
 package dev.todooverlay;
 
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -17,6 +18,12 @@ import java.util.Map;
 public class Icons {
 	private static final Map<String, ItemStack> CACHE = new HashMap<>();
 
+	/** Objet vanilla retrouve par son id (ex: "dead_bush"). */
+	private static Item byId(String id) {
+		Identifier key = Identifier.tryParse("minecraft:" + id);
+		return key == null ? Items.PAPER : BuiltInRegistries.ITEM.getValue(key);
+	}
+
 	private static Item base(String id) {
 		return switch (id) {
 			case "cookie" -> Items.COOKIE;
@@ -27,7 +34,7 @@ public class Icons {
 			case "mithril_powder" -> Items.PRISMARINE_CRYSTALS;
 			case "glacite_powder" -> Items.PACKED_ICE;
 			case "gemstone_powder" -> Items.PAPER;
-			case "rift" -> Items.PAPER;
+			case "rift" -> byId("dead_bush");
 			case "heavy_pearl" -> Items.ENDER_PEARL;
 			default -> Items.PAPER;
 		};
