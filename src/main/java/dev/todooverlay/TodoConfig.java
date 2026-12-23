@@ -17,7 +17,7 @@ public class TodoConfig {
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 	private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("todooverlay.json");
 	/** Monte ce numero quand les motifs par defaut changent : ils sont alors reecrits une fois. */
-	private static final int CONFIG_VERSION = 12;
+	private static final int CONFIG_VERSION = 13;
 
 	public static TodoConfig INSTANCE = new TodoConfig();
 
@@ -119,6 +119,10 @@ public class TodoConfig {
 		// Icone : dead_bush vanilla (voir Icons). Recharge : 1 infusion toutes les 4 h.
 		put("rift", force, new TaskConfig("NEVER", 3,
 				"(?i)INFUSED!.*Used one of your free Rift charges").remaining().recharge(4));
+		// Ubik's Cube (Split or Steal, Mountaintop) : une partie toutes les 2 h. Fin de partie :
+		// "You earned 45,000 Motes in this match!" ; le message "You need to wait 38m 2s before you can play again" recale le compte.
+		put("ubik", force, new TaskConfig("HOURS:2", 1,
+				"(?i)You earned .* Motes in this match"));
 		// Heavy Pearl : cochee par InventoryDetector quand une Heavy Pearl arrive dans l'inventaire.
 		put("heavy_pearl", force, new TaskConfig("DAILY_ET", 1).icon("skyblock:heavy_pearl"));
 		// Enchanted Time Clock (Rift) : 7 usages, chacun avec 48 h de cooldown. Lus dans le menu "Enchanted Time Clock".
