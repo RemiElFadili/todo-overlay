@@ -5,6 +5,7 @@ import net.minecraft.network.chat.Component;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /** Detecte la fin des taches a partir des messages recus. */
@@ -27,8 +28,28 @@ public class ChatDetector {
 		mc.gui.hud.setOverlayMessage(Component.literal(text), false);
 	}
 
+	private static final Pattern UBIK_WAIT = Pattern.compile("You need to wait ((?:\\d+\\s*[dhms]\\s*)+) before you can play again");
+	private static final Pattern TIME_TOKEN = Pattern.compile("(\\d+)\\s*([dhms])");
+
 	public static void onMessage(String message) {
 		Minecraft mc = Minecraft.getInstance();
+		// Ubik's Cube : le message de cooldown donne le temps restant exact.
+		Matcher w = UBIK_WAIT.matcher(message);
+		TodoConfig.TaskConfig ubik = TodoConfig.INSTANCE.tasks.get("ubik");
+		if (ubik != null && ubik.enabled && w.find()) {
+			long secs = 0;
+			Matcher t = TIME_TOKEN.matcher(w.group(1));
+			while (t.find()) {
+				long n = Long.parseLong(t.group(1));
+				secs += switch (t.group(2)) {
+					case "d" -> n * 86400L;
+					case "h" -> n * 3600L;
+					case "m" -> n * 60L;
+					default -> n;
+				};
+			}
+			if (secs > 0) TodoState.setCooldownLeft("ubik", ubik, secs);
+		}
 		if (debug && mc.player != null && message.matches("(?is).*(fetchur|puzzler|commission|experiment|chronomatron|ultrasequencer|superpairs|cookie|potion).*")) {
 			say(mc, "[Todo debug] " + message);
 		}
