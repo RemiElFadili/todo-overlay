@@ -18,6 +18,7 @@ public class TodoHud {
 	private static final int YELLOW = 0xFFFFFF55;
 	private static final int GRAY = 0xFFAAAAAA;
 	private static final int WHITE = 0xFFFFFFFF;
+	private static final int ORANGE = 0xFFFF7F00;
 	private static final int ICON_SIZE = 16;
 	private static final int ICON_GAP = 2;
 
@@ -37,6 +38,13 @@ public class TodoHud {
 			case "gemstone_powder" -> "Gemstone Powder";
 			case "rift" -> "Rift TP";
 			case "heavy_pearl" -> "Heavy Pearl";
+			case "clock_chocolate" -> "Clock Chocolate";
+			case "clock_minions" -> "Clock Minions";
+			case "clock_pet_training" -> "Clock Pet Training";
+			case "clock_pet_sitter" -> "Clock Pet Sitter";
+			case "clock_aging" -> "Clock Aging Items";
+			case "clock_forge" -> "Clock Forge";
+			case "clock_greenhouse" -> "Clock Greenhouse";
 			default -> id;
 		};
 	}
@@ -110,6 +118,24 @@ public class TodoHud {
 					lines.add(new Line(label(id) + ": ", value, left == t.needed ? GREEN : YELLOW, icon, count));
 				}
 				continue;
+			}
+
+			// Time Clock du Rift : inconnu tant que le menu n'a pas ete ouvert, orange quand pret
+			if (id.startsWith("clock_")) {
+				if (!TodoState.known(id)) {
+					if (cfg.hideDone) continue;
+					lines.add(new Line(label(id) + ": ", "?", GRAY, icon, count));
+					continue;
+				}
+				if (TodoState.isProblem(id) && p == 0) {
+					if (cfg.hideDone) continue;
+					lines.add(new Line(label(id) + ": ", "Problem", GRAY, icon, count));
+					continue;
+				}
+				if (p == 0) {
+					lines.add(new Line(label(id) + ": ", "Ready!", ORANGE, icon, count));
+					continue;
+				}
 			}
 
 			if (p >= t.needed) {
