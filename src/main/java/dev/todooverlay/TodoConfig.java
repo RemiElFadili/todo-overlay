@@ -17,7 +17,7 @@ public class TodoConfig {
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 	private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("todooverlay.json");
 	/** Monte ce numero quand les motifs par defaut changent : ils sont alors reecrits une fois. */
-	private static final int CONFIG_VERSION = 10;
+	private static final int CONFIG_VERSION = 11;
 
 	public static TodoConfig INSTANCE = new TodoConfig();
 
@@ -114,7 +114,8 @@ public class TodoConfig {
 		put("gemstone_powder", force, new TaskConfig("DAILY_ET", 1,
 				"(?i)You.ve earned .* Gemstone Powder from mining your first Gemstone of the day").icon("skyblock:rough_amethyst_gem"));
 		// Infusions gratuites du Rift : lues dans le menu "Fast Travel" (ligne "Free infusions: x/3"),
-		// et diminuees quand le message "INFUSED! Used one of your free Rift charges!" arrive.
+		// Decrementee par le message "INFUSED! Used one of your free Rift charges!" (seulement a une vraie
+		// consommation), recalee quand on ouvre un menu avec "Free infusions".
 		// Icone : dead_bush vanilla (voir Icons). Recharge : 1 infusion toutes les 4 h.
 		put("rift", force, new TaskConfig("NEVER", 3,
 				"(?i)INFUSED!.*Used one of your free Rift charges").remaining().recharge(4));
