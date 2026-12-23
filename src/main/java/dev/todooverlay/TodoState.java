@@ -80,6 +80,8 @@ public class TodoState {
 		}
 		e.progress++;
 		e.lastAt = now;
+		// Tache qui se recharge (Rift) : la premiere utilisation lance le compte a rebours de la prochaine recharge.
+		if (cfg.rechargeHours > 0 && e.nextAt <= now) e.nextAt = now + (long) (cfg.rechargeHours * 3_600_000L);
 		save();
 		return e.progress >= cfg.needed;
 	}
@@ -97,6 +99,16 @@ public class TodoState {
 	public static long nextAt(String id) {
 		Entry e = entries.get(id);
 		return e == null ? 0 : e.nextAt;
+	}
+
+	/** Marque la tache faite seulement si elle ne l'est pas deja (sinon on garde le compte a rebours existant). */
+	public static void markDoneIfNotDone(String id, TodoConfig.TaskConfig cfg) {
+		Entry e = entries.computeIfAbsent(id, k -> new Entry());
+		refresh(e, cfg, System.currentTimeMillis());
+		if (e.progress >= cfg.needed) return;
+		e.progress = cfg.needed;
+		e.lastAt = System.currentTimeMillis();
+		save();
 	}
 
 	public static void markDone(String id, TodoConfig.TaskConfig cfg) {
@@ -117,6 +129,13 @@ public class TodoState {
 	}
 
 	private static void refresh(Entry e, TodoConfig.TaskConfig cfg, long now) {
+		// Recharge automatique : chaque intervalle ecoule rend une charge (le compteur "utilise" baisse).
+		if (cfg.rechargeHours > 0 && e.nextAt > 0 && e.progress > 0 && now >= e.nextAt) {
+			long step = (long) (cfg.rechargeHours * 3_600_000L);
+			long n = 1 + (now - e.nextAt) / step;
+			e.progress = (int) Math.max(0, e.progress - n);
+			e.nextAt = e.progress == 0 ? 0 : e.nextAt + n * step;
+		}
 		if (e.progress > 0 && now >= nextReset(cfg.reset, e.lastAt)) {
 			e.progress = 0;
 		}
