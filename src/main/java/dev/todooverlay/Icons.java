@@ -36,6 +36,7 @@ public class Icons {
 			case "gemstone_powder" -> Items.PAPER;
 			case "rift" -> byId("dead_bush");
 			case "heavy_pearl" -> Items.ENDER_PEARL;
+			case "ubik" -> Items.SHULKER_BOX;
 			case "clock_chocolate" -> Items.COCOA_BEANS;
 			case "clock_minions" -> Items.IRON_PICKAXE;
 			case "clock_pet_training" -> Items.BONE;
