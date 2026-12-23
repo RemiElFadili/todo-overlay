@@ -38,6 +38,7 @@ public class TodoHud {
 			case "gemstone_powder" -> "Gemstone Powder";
 			case "rift" -> "Rift TP";
 			case "heavy_pearl" -> "Heavy Pearl";
+			case "ubik" -> "Ubik's Cube";
 			case "clock_chocolate" -> "Clock Chocolate";
 			case "clock_minions" -> "Clock Minions";
 			case "clock_pet_training" -> "Clock Pet Training";
@@ -136,6 +137,12 @@ public class TodoHud {
 					lines.add(new Line(label(id) + ": ", "Ready!", ORANGE, icon, count));
 					continue;
 				}
+			}
+
+			// Ubik's Cube : pret = orange (a faire dans le Rift)
+			if (id.equals("ubik") && p == 0) {
+				lines.add(new Line(label(id) + ": ", "Ready!", ORANGE, icon, count));
+				continue;
 			}
 
 			if (p >= t.needed) {
