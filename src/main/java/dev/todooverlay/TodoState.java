@@ -134,6 +134,17 @@ public class TodoState {
 		save();
 	}
 
+	/** Cooldown exact lu dans un message ("You need to wait 38m 2s") : prete dans secsLeft secondes. */
+	public static void setCooldownLeft(String id, TodoConfig.TaskConfig cfg, long secsLeft) {
+		long now = System.currentTimeMillis();
+		long total = nextReset(cfg.reset, 0);
+		Entry e = entries.computeIfAbsent(id, k -> new Entry());
+		e.progress = cfg.needed;
+		e.problem = false;
+		e.lastAt = now + secsLeft * 1000L - total;
+		save();
+	}
+
 	public static boolean known(String id) {
 		return entries.containsKey(id);
 	}
