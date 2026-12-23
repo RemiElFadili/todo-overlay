@@ -26,6 +26,8 @@ public class TodoState {
 		public int progress;
 		/** Instant (ms) de la prochaine recharge lue dans un menu, ou 0 si inconnu. */
 		public long nextAt;
+		/** Time Clock : le menu indique "Status: PROBLEM" (ex: pas sur le Garden, pas de pet). */
+		public boolean problem;
 	}
 
 	private static Map<String, Entry> entries = new HashMap<>();
@@ -94,6 +96,51 @@ public class TodoState {
 		e.nextAt = nextAt;
 		e.lastAt = System.currentTimeMillis();
 		if (changed) save();
+	}
+
+	/** Time Clock pret a l'emploi. */
+	public static void setClockReady(String id) {
+		Entry e = entries.computeIfAbsent(id, k -> new Entry());
+		if (e.progress == 0 && !e.problem && e.lastAt != 0) return;
+		e.progress = 0;
+		e.problem = false;
+		e.lastAt = System.currentTimeMillis();
+		save();
+	}
+
+	/** Time Clock inutilisable pour le moment (Status: PROBLEM). */
+	public static void setClockProblem(String id) {
+		Entry e = entries.computeIfAbsent(id, k -> new Entry());
+		if (e.problem && e.progress == 0) return;
+		e.progress = 0;
+		e.problem = true;
+		e.lastAt = System.currentTimeMillis();
+		save();
+	}
+
+	/** Time Clock en cooldown : "On cooldown: 23 hours" donne le temps restant (arrondi a l'heure). */
+	public static void setClockCooldown(String id, TodoConfig.TaskConfig cfg, long secsLeft) {
+		long now = System.currentTimeMillis();
+		long total = nextReset(cfg.reset, 0);
+		// Le menu arrondit : on vise le milieu de l'heure affichee pour ne pas deriver a chaque lecture.
+		long target = now + secsLeft * 1000L + (secsLeft >= 7200 ? 1_800_000L : 0);
+		long tol = secsLeft >= 3600 ? 3_600_000L : 120_000L;
+		Entry e = entries.computeIfAbsent(id, k -> new Entry());
+		long curReady = e.lastAt + total;
+		if (e.progress >= cfg.needed && !e.problem && Math.abs(curReady - target) <= tol) return;
+		e.progress = cfg.needed;
+		e.problem = false;
+		e.lastAt = target - total;
+		save();
+	}
+
+	public static boolean known(String id) {
+		return entries.containsKey(id);
+	}
+
+	public static boolean isProblem(String id) {
+		Entry e = entries.get(id);
+		return e != null && e.problem;
 	}
 
 	public static long nextAt(String id) {
