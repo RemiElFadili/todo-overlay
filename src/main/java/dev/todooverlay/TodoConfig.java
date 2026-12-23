@@ -17,7 +17,7 @@ public class TodoConfig {
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 	private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("todooverlay.json");
 	/** Monte ce numero quand les motifs par defaut changent : ils sont alors reecrits une fois. */
-	private static final int CONFIG_VERSION = 11;
+	private static final int CONFIG_VERSION = 12;
 
 	public static TodoConfig INSTANCE = new TodoConfig();
 
@@ -121,6 +121,11 @@ public class TodoConfig {
 				"(?i)INFUSED!.*Used one of your free Rift charges").remaining().recharge(4));
 		// Heavy Pearl : cochee par InventoryDetector quand une Heavy Pearl arrive dans l'inventaire.
 		put("heavy_pearl", force, new TaskConfig("DAILY_ET", 1).icon("skyblock:heavy_pearl"));
+		// Enchanted Time Clock (Rift) : 7 usages, chacun avec 48 h de cooldown. Lus dans le menu "Enchanted Time Clock".
+		for (String c : new String[] {"clock_chocolate", "clock_minions", "clock_pet_training", "clock_pet_sitter",
+				"clock_aging", "clock_forge", "clock_greenhouse"}) {
+			put(c, force, new TaskConfig("HOURS:48", 1));
+		}
 
 		// Icones du cookie et du godpot : ids supposes (BOOSTER_COOKIE, GOD_POTION_2), a corriger si damier.
 		if (force) {
