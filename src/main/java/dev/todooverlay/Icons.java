@@ -36,6 +36,13 @@ public class Icons {
 			case "gemstone_powder" -> Items.PAPER;
 			case "rift" -> byId("dead_bush");
 			case "heavy_pearl" -> Items.ENDER_PEARL;
+			case "clock_chocolate" -> Items.COCOA_BEANS;
+			case "clock_minions" -> Items.IRON_PICKAXE;
+			case "clock_pet_training" -> Items.BONE;
+			case "clock_pet_sitter" -> Items.NAME_TAG;
+			case "clock_aging" -> Items.CLOCK;
+			case "clock_forge" -> Items.ANVIL;
+			case "clock_greenhouse" -> Items.OAK_SAPLING;
 			default -> Items.PAPER;
 		};
 	}
