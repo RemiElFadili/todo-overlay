@@ -45,6 +45,10 @@ public class MenuReader {
 			ChatDetector.say(mc, "[Todo] menu : " + title);
 		}
 		boolean experiments = title.contains("Experimentation");
+		if (title.contains("Time Clock")) {
+			readClocks(container);
+			return;
+		}
 
 		for (Slot slot : container.getMenu().slots) {
 			ItemStack stack = slot.getItem();
@@ -59,6 +63,64 @@ public class MenuReader {
 			// "Free infusions: x/3" apparait dans Fast Travel et dans Dimensional Infusion : on lit n'importe quel menu.
 			if (readRift(lines)) return;
 		}
+	}
+
+	private static final Pattern STATUS = Pattern.compile("Status:\\s*(\\w+)");
+	private static final Pattern COOLDOWN = Pattern.compile("On cooldown:\\s*(.*)");
+	private static final Pattern TIME_PART = Pattern.compile("(\\d+)\\s*(day|hour|minute|second)");
+
+	/** Enchanted Time Clock : chaque case a "Status: READY / CHARGING / PROBLEM" et "On cooldown: 23 hours". */
+	private static void readClocks(AbstractContainerScreen<?> container) {
+		for (Slot slot : container.getMenu().slots) {
+			ItemStack stack = slot.getItem();
+			if (stack.isEmpty()) continue;
+			ItemLore lore = stack.get(DataComponents.LORE);
+			if (lore == null) continue;
+			String id = clockId(stack.getHoverName().getString());
+			if (id == null) continue;
+			TodoConfig.TaskConfig t = TodoConfig.INSTANCE.tasks.get(id);
+			if (t == null) continue;
+
+			String status = null;
+			long secs = 0;
+			for (Component c : lore.lines()) {
+				String line = c.getString();
+				Matcher m = STATUS.matcher(line);
+				if (m.find()) status = m.group(1).toUpperCase();
+				m = COOLDOWN.matcher(line);
+				if (m.find()) {
+					Matcher p = TIME_PART.matcher(m.group(1));
+					while (p.find()) {
+						long n = Long.parseLong(p.group(1));
+						secs += switch (p.group(2)) {
+							case "day" -> n * 86400L;
+							case "hour" -> n * 3600L;
+							case "minute" -> n * 60L;
+							default -> n;
+						};
+					}
+				}
+			}
+			if (status == null) continue;
+			switch (status) {
+				case "READY" -> TodoState.setClockReady(id);
+				case "PROBLEM" -> TodoState.setClockProblem(id);
+				case "CHARGING" -> { if (secs > 0) TodoState.setClockCooldown(id, t, secs); }
+				default -> {}
+			}
+		}
+	}
+
+	private static String clockId(String name) {
+		String n = name.toLowerCase();
+		if (n.contains("chocolate")) return "clock_chocolate";
+		if (n.contains("minions")) return "clock_minions";
+		if (n.contains("pet training")) return "clock_pet_training";
+		if (n.contains("pet sitter")) return "clock_pet_sitter";
+		if (n.contains("aging")) return "clock_aging";
+		if (n.contains("forge")) return "clock_forge";
+		if (n.contains("greenhouse")) return "clock_greenhouse";
+		return null;
 	}
 
 	private static boolean readExperiments(List<String> lines) {
