@@ -23,7 +23,7 @@ public class ChatDetector {
 	}
 
 	/** Affiche un message local dans le chat. Un seul endroit a corriger si l'API change. */
-	private static void say(Minecraft mc, String text) {
+	static void say(Minecraft mc, String text) {
 		mc.gui.hud.setOverlayMessage(Component.literal(text), false);
 	}
 
