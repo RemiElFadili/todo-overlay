@@ -35,6 +35,15 @@ public class ChatDetector {
 		for (Map.Entry<String, TodoConfig.TaskConfig> e : TodoConfig.INSTANCE.tasks.entrySet()) {
 			TodoConfig.TaskConfig cfg = e.getValue();
 			if (!cfg.enabled) continue;
+			if (cfg.alreadyDonePatterns != null) {
+				for (String regex : cfg.alreadyDonePatterns) {
+					Pattern p = compile(regex);
+					if (p != null && p.matcher(message).find()) {
+						TodoState.markDoneIfNotDone(e.getKey(), cfg);
+						break;
+					}
+				}
+			}
 			for (String regex : cfg.chatPatterns) {
 				Pattern p = compile(regex);
 				if (p != null && p.matcher(message).find()) {
