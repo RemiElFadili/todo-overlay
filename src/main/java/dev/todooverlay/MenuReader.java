@@ -80,7 +80,14 @@ public class MenuReader {
 			Matcher m = INFUSIONS.matcher(line);
 			if (m.find()) {
 				int left = Math.min(Integer.parseInt(m.group(1)), t.needed);
-				TodoState.setProgress("rift", t.needed - left, 0);
+				// Le menu ne donne pas l'heure de la prochaine recharge : on garde celle qu'on connait, sinon on estime.
+				long now = System.currentTimeMillis();
+				long nextAt = 0;
+				if (left < t.needed) {
+					long known = TodoState.nextAt("rift");
+					nextAt = known > now ? known : now + (long) (t.rechargeHours * 3_600_000L);
+				}
+				TodoState.setProgress("rift", t.needed - left, nextAt);
 				return true;
 			}
 		}
