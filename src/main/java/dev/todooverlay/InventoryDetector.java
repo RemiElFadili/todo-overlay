@@ -1,10 +1,10 @@
 package dev.todooverlay;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
-/** Coche la tache "heavy_pearl" quand une Heavy Pearl arrive dans la hotbar (hors ouverture d'un menu). */
+/** Coche la tache "heavy_pearl" quand une Heavy Pearl arrive dans l'inventaire (hors ouverture d'un menu). */
 public class InventoryDetector {
 	private static final String ITEM_NAME = "Heavy Pearl";
 
@@ -19,15 +19,14 @@ public class InventoryDetector {
 			return;
 		}
 
-		Inventory inv = mc.player.getInventory();
+		// On lit les slots du menu d'inventaire du joueur : hotbar ET inventaire principal.
 		int count = 0;
 		int items = 0;
-		for (int i = 0; i < inv.getContainerSize(); i++) {
-			ItemStack s = inv.getItem(i);
+		for (Slot slot : mc.player.inventoryMenu.slots) {
+			ItemStack s = slot.getItem();
 			if (s.isEmpty()) continue;
 			items++;
-			// Seules les Heavy Pearl de la hotbar (slots 0 a 8) comptent.
-			if (i < 9 && s.getHoverName().getString().contains(ITEM_NAME)) count += s.getCount();
+			if (s.getHoverName().getString().contains(ITEM_NAME)) count += s.getCount();
 		}
 
 		// Inventaire vide (changement de monde, chargement) : on attend, pour eviter une fausse detection.
