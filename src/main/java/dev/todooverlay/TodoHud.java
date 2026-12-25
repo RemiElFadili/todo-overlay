@@ -134,9 +134,18 @@ public class TodoHud {
 					continue;
 				}
 				if (p == 0) {
-					lines.add(new Line(label(id) + ": ", "Ready!", ORANGE, icon, count));
+					lines.add(new Line(label(id) + ": ", "Ready!", GREEN, icon, count));
 					continue;
 				}
+			}
+
+			// Ubik's Cube pret : prevenir s'il ne reste plus de TP Rift gratuit pour y aller
+			if (id.equals("ubik") && p == 0) {
+				TodoConfig.TaskConfig rt = cfg.tasks.get("rift");
+				boolean noTp = rt != null && TodoState.progress("rift", rt) >= rt.needed;
+				lines.add(noTp ? new Line(label(id) + ": ", "Ready!", ORANGE, icon, count)
+						: new Line(label(id) + ": ", "Ready!", GREEN, icon, count));
+				continue;
 			}
 
 			if (p >= t.needed) {
