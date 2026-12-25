@@ -139,12 +139,6 @@ public class TodoHud {
 				}
 			}
 
-			// Ubik's Cube : pret = orange (a faire dans le Rift)
-			if (id.equals("ubik") && p == 0) {
-				lines.add(new Line(label(id) + ": ", "Ready!", ORANGE, icon, count));
-				continue;
-			}
-
 			if (p >= t.needed) {
 				if (cfg.hideDone) continue;
 				long ms = TodoState.msUntilReset(id, t);
