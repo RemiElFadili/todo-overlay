@@ -6,7 +6,7 @@
 
 A configurable on-screen checklist for your **Hypixel SkyBlock** daily tasks, inspired by the to-do overlay of NotEnoughUpdates. It shows what is ready, what is done and when it comes back.
 
-Fabric mod for **Minecraft 26.2** (client side). Written with the help of Claude, an AI assistant made by Anthropic.
+Fabric mod for **Minecraft 26.2** (client side). Written by Claude, an AI assistant made by Anthropic.
 
 > Status: early version, not fully tested. Bug reports are welcome in the Issues tab.
 
