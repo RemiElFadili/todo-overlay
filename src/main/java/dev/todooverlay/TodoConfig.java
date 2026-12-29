@@ -17,7 +17,7 @@ public class TodoConfig {
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 	private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("todooverlay.json");
 	/** Monte ce numero quand les motifs par defaut changent : ils sont alors reecrits une fois. */
-	private static final int CONFIG_VERSION = 13;
+	private static final int CONFIG_VERSION = 16;
 
 	public static TodoConfig INSTANCE = new TodoConfig();
 
@@ -123,6 +123,18 @@ public class TodoConfig {
 		// "You earned 45,000 Motes in this match!" ; le message "You need to wait 38m 2s before you can play again" recale le compte.
 		put("ubik", force, new TaskConfig("HOURS:2", 1,
 				"(?i)You earned .* Motes in this match"));
+		// Ubik's Cube, jeu "Averages" : un choix par annee SkyBlock (reset au nouvel an SkyBlock).
+		// Message vu en jeu quand tu choisis ton nombre : "You have selected number 100!"
+		put("ubik_average", force, new TaskConfig("YEAR", 1,
+				"(?i)You have selected number \\d+"));
+		// Century Cakes : 20 cakes, chacun donne un buff de 48 h ("You gain +10 Speed for 48 hours!").
+		// Un message = un cake. Recale par la tablist ("Century Cakes: 47h (20/20)") quand tu es sur ton ile.
+		put("century_cakes", force, new TaskConfig("HOURS:48", 20,
+				"(?i)You gain .* for 48 hours!"));
+		// Fossil Muncher : un fossile par jour (cycle de 8, voir FossilMuncher). Fait quand il mange, deja fait s'il refuse.
+		put("fossil_muncher", force, new TaskConfig("DAILY_ET", 1,
+				"(?i)\\[NPC\\] Fossil Muncher: (mmm quite tasty|take powder)")
+				.alreadyDone("(?i)\\[NPC\\] Fossil Muncher: (hmmm me no hungry|come back l8r|u feed me more fossil tomorrow)"));
 		// Heavy Pearl : cochee par InventoryDetector quand une Heavy Pearl arrive dans l'inventaire.
 		put("heavy_pearl", force, new TaskConfig("DAILY_ET", 1).icon("skyblock:heavy_pearl"));
 		// Enchanted Time Clock (Rift) : 7 usages, chacun avec 48 h de cooldown. Lus dans le menu "Enchanted Time Clock".
