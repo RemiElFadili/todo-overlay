@@ -33,7 +33,7 @@ public class Fetchur {
 			new Request("Compass", 1, Items.COMPASS, ""),
 			new Request("Mithril", 20, Items.PRISMARINE_CRYSTALS, "skyblock:mithril_ore"),
 			new Request("Firework Rocket", 1, Items.FIREWORK_ROCKET, ""),
-			new Request("Cheap Coffee", 1, Items.POTION, "skyblock:cheap_coffee"),
+			new Request("Coffee", 1, Items.COCOA_BEANS, ""),
 			new Request("Iron Door", 1, Items.IRON_DOOR, ""),
 			new Request("Rabbit's Foot", 3, Items.RABBIT_FOOT, ""),
 			new Request("Superboom TNT", 1, Items.TNT, "skyblock:superboom_tnt"),
