@@ -39,6 +39,9 @@ public class TodoHud {
 			case "rift" -> "Rift TP";
 			case "heavy_pearl" -> "Heavy Pearl";
 			case "ubik" -> "Ubik's Cube";
+			case "ubik_average" -> "Ubik Average";
+			case "century_cakes" -> "Century Cakes";
+			case "fossil_muncher" -> "Fossil Muncher";
 			case "clock_chocolate" -> "Clock Chocolate";
 			case "clock_minions" -> "Clock Minions";
 			case "clock_pet_training" -> "Clock Pet Training";
@@ -99,6 +102,9 @@ public class TodoHud {
 				Fetchur.Request r = Fetchur.today();
 				icon = Icons.forFetchur(Fetchur.index(), r.item(), r.model());
 				count = r.qty();
+			} else if (id.equals("fossil_muncher")) {
+				FossilMuncher.Request fr = FossilMuncher.today();
+				icon = Icons.forFossil(FossilMuncher.index(), fr.model());
 			}
 
 			if (t.showRemaining) {
@@ -153,7 +159,9 @@ public class TodoHud {
 				long ms = TodoState.msUntilReset(id, t);
 				lines.add(new Line(label(id) + ": ", "Done" + (ms >= 0 ? " (" + fmt(ms) + ")" : ""), GRAY, icon, count));
 			} else if (p > 0) {
-				lines.add(new Line(label(id) + ": ", p + "/" + t.needed, YELLOW, icon, count));
+				long pms = TodoState.msUntilReset(id, t);
+				String partial = p + "/" + t.needed + (t.reset.startsWith("HOURS:") && pms >= 0 ? " (" + fmt(pms) + ")" : "");
+				lines.add(new Line(label(id) + ": ", partial, YELLOW, icon, count));
 			} else {
 				lines.add(new Line(label(id) + ": ", "Ready!", GREEN, icon, count));
 			}
