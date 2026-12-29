@@ -17,7 +17,7 @@ public class TodoConfig {
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 	private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("todooverlay.json");
 	/** Monte ce numero quand les motifs par defaut changent : ils sont alors reecrits une fois. */
-	private static final int CONFIG_VERSION = 16;
+	private static final int CONFIG_VERSION = 17;
 
 	public static TodoConfig INSTANCE = new TodoConfig();
 
@@ -133,7 +133,8 @@ public class TodoConfig {
 				"(?i)You gain .* for 48 hours!"));
 		// Fossil Muncher : un fossile par jour (cycle de 8, voir FossilMuncher). Fait quand il mange, deja fait s'il refuse.
 		put("fossil_muncher", force, new TaskConfig("DAILY_ET", 1,
-				"(?i)\\[NPC\\] Fossil Muncher: (mmm quite tasty|take powder)")
+				"(?i)Fossil Muncher:.*(quite tasty|take powder)",
+				"(?i)You received .* Fossil Essence")
 				.alreadyDone("(?i)\\[NPC\\] Fossil Muncher: (hmmm me no hungry|come back l8r|u feed me more fossil tomorrow)"));
 		// Heavy Pearl : cochee par InventoryDetector quand une Heavy Pearl arrive dans l'inventaire.
 		put("heavy_pearl", force, new TaskConfig("DAILY_ET", 1).icon("skyblock:heavy_pearl"));
