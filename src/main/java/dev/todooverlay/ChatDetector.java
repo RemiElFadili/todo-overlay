@@ -50,7 +50,7 @@ public class ChatDetector {
 			}
 			if (secs > 0) TodoState.setCooldownLeft("ubik", ubik, secs);
 		}
-		if (debug && mc.player != null && message.matches("(?is).*(fetchur|puzzler|commission|experiment|chronomatron|ultrasequencer|superpairs|cookie|potion).*")) {
+		if (debug && mc.player != null && message.matches("(?is).*(fetchur|puzzler|fossil|muncher|ubik|selected number|commission|experiment|chronomatron|ultrasequencer|superpairs|cookie|potion).*")) {
 			say(mc, "[Todo debug] " + message);
 		}
 		for (Map.Entry<String, TodoConfig.TaskConfig> e : TodoConfig.INSTANCE.tasks.entrySet()) {
