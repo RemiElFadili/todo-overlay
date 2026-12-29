@@ -56,6 +56,11 @@ public class TodoState {
 	public static long nextReset(String rule, long from) {
 		try {
 			if (rule.equals("NEVER")) return Long.MAX_VALUE;
+			if (rule.equals("YEAR")) {
+				// Annee SkyBlock : 446 400 s, depuis le 11 juin 2019 17:55 UTC (1560275700). Le nouvel an SkyBlock coincide avec la fin de l'evenement "New Year Celebration".
+				long epoch = 1_560_275_700_000L, period = 446_400_000L;
+				return epoch + (Math.floorDiv(from - epoch, period) + 1) * period;
+			}
 			if (rule.startsWith("HOURS:")) {
 				return from + (long) (Double.parseDouble(rule.substring(6)) * 3_600_000L);
 			}
@@ -142,6 +147,22 @@ public class TodoState {
 		e.progress = cfg.needed;
 		e.problem = false;
 		e.lastAt = now + secsLeft * 1000L - total;
+		save();
+	}
+
+	/** Tache a compteur avec cooldown lu dans la tablist (ex: Century Cakes 47h, 20/20). */
+	public static void setProgressCooldown(String id, TodoConfig.TaskConfig cfg, int count, long secsLeft) {
+		long now = System.currentTimeMillis();
+		long total = nextReset(cfg.reset, 0);
+		long target = now + secsLeft * 1000L + (secsLeft >= 7200 ? 1_800_000L : 0);
+		long tol = secsLeft >= 3600 ? 3_600_000L : 120_000L;
+		count = Math.min(count, cfg.needed);
+		Entry e = entries.computeIfAbsent(id, k -> new Entry());
+		long curReady = e.lastAt + total;
+		if (e.progress == count && !e.problem && Math.abs(curReady - target) <= tol) return;
+		e.progress = count;
+		e.problem = false;
+		e.lastAt = target - total;
 		save();
 	}
 
