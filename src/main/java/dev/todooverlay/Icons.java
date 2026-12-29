@@ -37,6 +37,9 @@ public class Icons {
 			case "rift" -> byId("dead_bush");
 			case "heavy_pearl" -> Items.ENDER_PEARL;
 			case "ubik" -> Items.SHULKER_BOX;
+			case "ubik_average" -> Items.ITEM_FRAME;
+			case "fossil_muncher" -> Items.PAPER;
+			case "century_cakes" -> Items.CAKE;
 			case "clock_chocolate" -> Items.COCOA_BEANS;
 			case "clock_minions" -> Items.IRON_PICKAXE;
 			case "clock_pet_training" -> Items.BONE;
@@ -60,6 +63,15 @@ public class Icons {
 		return CACHE.computeIfAbsent(key, k -> {
 			ItemStack stack = new ItemStack(base(id));
 			applyModel(stack, customModel);
+			return stack;
+		});
+	}
+
+	/** Icone du fossile du jour du Fossil Muncher (papier avec le modele du fossile). */
+	public static ItemStack forFossil(int index, String model) {
+		return CACHE.computeIfAbsent("fossil|" + index, k -> {
+			ItemStack stack = new ItemStack(Items.PAPER);
+			applyModel(stack, model);
 			return stack;
 		});
 	}
